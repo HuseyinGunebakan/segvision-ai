@@ -1,0 +1,27 @@
+{
+  "dice": 0.8856363874605914,
+  "iou": 0.794746326508639,
+  "pixel_accuracy": 0.959805020419034,
+  "tp": 280493,
+  "fp": 40016,
+  "fn": 32425,
+  "tn": 1449306,
+  "train_images": 512,
+  "validation_images": 110,
+  "test_images": 110,
+  "epochs": 20,
+  "training_seconds": 59.34258399999999,
+  "threshold": 0.5,
+  "best_epoch": 12,
+  "tflite_test": {
+    "dice": 0.8856584435554404,
+    "iou": 0.7947818498138399,
+    "pixel_accuracy": 0.9598133433948863,
+    "tp": 280496,
+    "fp": 40004,
+    "fn": 32422,
+    "tn": 1449318,
+    "model_size_MB": 15.546052,
+    "mean_absolute_probability_difference": 1.7007199858198874e-05
+  }
+}
