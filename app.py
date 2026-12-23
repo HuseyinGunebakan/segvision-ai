@@ -16,7 +16,7 @@ threshold=st.sidebar.slider("Probability threshold",0.05,0.95,0.50,0.05)
 st.sidebar.write("128 × 128 input · U-Net · TensorFlow/Keras training")
 @st.cache_resource
 def load_model(key):
-    model=ROOT/"models"/(key+".tflite")
+    model=ROOT/(key+".tflite")
     interpreter=Interpreter(model_path=str(model),num_threads=2)
     interpreter.allocate_tensors()
     return interpreter,threading.Lock()
@@ -26,8 +26,8 @@ def scores(y,p):
     return 2*tp/max(1,2*tp+fp+fn),tp/max(1,tp+fp+fn),np.mean(y==p)
 def png(im):
     b=io.BytesIO(); im.save(b,format="PNG");return b.getvalue()
-folder=ROOT/"samples"/key
-examples=sorted(p for p in folder.glob("test_*.png") if not p.stem.endswith("_mask"))
+folder=ROOT
+examples=sorted(p for p in folder.glob(key+"_test_*.png") if not p.stem.endswith("_mask"))
 mode=st.radio("Image source",["Built-in test images","Upload image"],horizontal=True)
 truth=None
 if mode=="Built-in test images":
@@ -43,7 +43,7 @@ else:
     gt=st.file_uploader("Optional ground-truth binary mask (for evaluation)",type=["png","jpg","jpeg"])
     if gt: truth=np.array(Image.open(gt).convert("L").resize((128,128),Image.Resampling.NEAREST))>127
 x=np.asarray(im.resize((128,128),Image.Resampling.BILINEAR),dtype=np.float32)/255
-if not (ROOT/"models"/(key+".tflite")).exists():
+if not (ROOT/(key+".tflite")).exists():
     st.error("Trained model missing. Upload the generated deployment bundle."); st.stop()
 interpreter,lock=load_model(key)
 with lock:
@@ -69,10 +69,10 @@ if truth is not None:
 st.download_button("Download binary mask",png(mask),"segmentation_mask.png","image/png",type="primary")
 st.download_button("Download overlay",png(overlay),"segmentation_overlay.png","image/png")
 with st.expander("Held-out test metrics and training history",expanded=True):
-    data=json.loads((ROOT/"results"/(key+"_metrics.json")).read_text())
+    data=json.loads((ROOT/(key+"_metrics.json")).read_text())
     measured=data["tflite_test"]; m=st.columns(3)
     for col,name,k in zip(m,["Dice","IoU","Pixel accuracy"],["dice","iou","pixel_accuracy"]): col.metric(name,f"{measured[k]:.2%}")
     st.caption(f"Exported model; {data['test_images']} independent test images, at fixed threshold 0.5. Input/model threshold above affects only the displayed sample.")
-    st.image(str(ROOT/"results"/(key+"_history.png")),caption="Training and validation curves")
-    st.image(str(ROOT/"results"/(key+"_predictions.png")),caption="Five held-out comparisons (Keras checkpoint)")
+    st.image(str(ROOT/(key+"_history.png")),caption="Training and validation curves")
+    st.image(str(ROOT/(key+"_predictions.png")),caption="Five held-out comparisons (Keras checkpoint)")
 st.caption("Data sources: Penn-Fudan Pedestrian Database; Xu et al. (2022), Annotated Ultrasound Liver images, DOI 10.5281/zenodo.7272660, via Kaggle orvile. Masks and images resized for educational visualization.")
